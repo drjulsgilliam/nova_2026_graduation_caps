@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA Class of 2026 — Graduation Cap Gallery</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #0a0e1a;
+    color: #ffffff;
+  }
+
+  /* Animated gradient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at top left, #1a3a2a 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, #2a1f3a 0%, transparent 50%),
+                #0a0e1a;
+    z-index: -2;
+  }
+
+  /* Slideshow container */
+  .slideshow {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Each slide */
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out;
+    pointer-events: none;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+  }
+  .slide img {
+    max-width: 85vw;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7),
+                0 0 0 1px rgba(255,255,255,0.05),
+                0 0 60px rgba(20, 110, 60, 0.3);
+    animation: kenburns 7s ease-out forwards;
+  }
+
+  /* Ken Burns subtle zoom effect */
+  @keyframes kenburns {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+
+  /* Title slide */
+  .title-slide {
+    text-align: center;
+    padding: 40px;
+  }
+  .title-slide h1 {
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 200;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #c9a14a 0%, #e8d18a 50%, #c9a14a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+  }
+  .title-slide h2 {
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    font-weight: 300;
+    color: #4a8a6a;
+    margin-bottom: 30px;
+    letter-spacing: 0.05em;
+  }
+  .title-slide .subtitle {
+    font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+    color: rgba(255,255,255,0.7);
+    font-style: italic;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+  .title-slide .ornament {
+    margin: 30px auto;
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #c9a14a, transparent);
+  }
+
+  /* Closing slide */
+  .closing-slide {
+    text-align: center;
+    padding: 40px;
+  }
+  .closing-slide h1 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 200;
+    letter-spacing: 0.1em;
+    margin-bottom: 30px;
+    background: linear-gradient(135deg, #c9a14a 0%, #e8d18a 50%, #c9a14a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .closing-slide p {
+    font-size: clamp(1rem, 1.8vw, 1.4rem);
+    color: rgba(255,255,255,0.85);
+    max-width: 700px;
+    margin: 0 auto 16px;
+    line-height: 1.7;
+  }
+
+  /* Top bar */
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent);
+    pointer-events: none;
+  }
+  .brand {
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+  }
+  .counter {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+    letter-spacing: 0.1em;
+  }
+
+  /* Progress bar */
+  .progress-track {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    z-index: 101;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4a8a6a 0%, #c9a14a 100%);
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 10px rgba(201, 161, 74, 0.5);
+  }
+
+  /* Controls */
+  .controls {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    z-index: 100;
+    background: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .controls.visible { opacity: 1; }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #ffffff;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .ctrl-btn:hover {
+    background: rgba(201, 161, 74, 0.3);
+    border-color: #c9a14a;
+    transform: scale(1.1);
+  }
+  .ctrl-btn.large {
+    width: 65px;
+    height: 65px;
+    font-size: 1.5rem;
+  }
+
+  /* Help hint */
+  .hint {
+    position: fixed;
+    bottom: 110px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+    z-index: 99;
+    opacity: 1;
+    transition: opacity 1s;
+    pointer-events: none;
+  }
+  .hint.hidden { opacity: 0; }
+
+  /* Start overlay - required for browser audio autoplay policy */
+  .start-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 14, 26, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    cursor: pointer;
+    transition: opacity 0.8s;
+  }
+  .start-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .start-overlay h1 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 200;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #c9a14a 0%, #e8d18a 50%, #c9a14a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+  }
+  .start-overlay h2 {
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    font-weight: 300;
+    color: #4a8a6a;
+    margin-bottom: 50px;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+  .start-btn {
+    background: linear-gradient(135deg, #4a8a6a, #2e5a47);
+    border: 2px solid #c9a14a;
+    color: #ffffff;
+    padding: 20px 60px;
+    font-size: 1.2rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    box-shadow: 0 10px 40px rgba(74, 138, 106, 0.4);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .start-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 60px rgba(201, 161, 74, 0.5);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 10px 40px rgba(74, 138, 106, 0.4); }
+    50% { box-shadow: 0 10px 60px rgba(201, 161, 74, 0.6); }
+  }
+  .audio-status {
+    margin-top: 30px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    max-width: 500px;
+    line-height: 1.6;
+  }
+  .audio-status .missing {
+    color: #c98a4a;
+  }
+
+  /* Mute button */
+  .mute-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #ffffff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    z-index: 102;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .mute-btn:hover {
+    background: rgba(201, 161, 74, 0.3);
+    border-color: #c9a14a;
+  }
+</style>
+</head>
+<body>
+
+<!-- Start overlay: required because browsers block autoplay audio without user interaction -->
+<div class="start-overlay" id="startOverlay">
+  <h1>NORTHERN VIRGINIA<br>COMMUNITY COLLEGE</h1>
+  <h2>Class of 2026 · Graduation Cap Gallery</h2>
+  <button class="start-btn" id="startBtn">▶ Begin Ceremony</button>
+  <div class="audio-status" id="audioStatus">Loading music...</div>
+</div>
+
+<!-- Audio: Pomp and Circumstance March No. 1 by Edward Elgar (public domain) -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+  <source src="pomp_and_circumstance.mp3" type="audio/mpeg">
+  <source src="Pomp_and_Circumstance.mp3" type="audio/mpeg">
+</audio>
+
+<button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
+
+<div class="progress-track">
+  <div class="progress-bar" id="progress"></div>
+</div>
+
+<div class="top-bar">
+  <div class="brand">NOVA · CLASS OF 2026</div>
+  <div class="counter" id="counter">— / —</div>
+</div>
+
+<div class="slideshow" id="slideshow"></div>
+
+<div class="hint" id="hint">Move mouse for controls · ← → to navigate · SPACE to pause · F for fullscreen</div>
+
+<div class="controls" id="controls">
+  <button class="ctrl-btn" onclick="prevSlide()" title="Previous">‹</button>
+  <button class="ctrl-btn large" id="playBtn" onclick="togglePlay()" title="Play/Pause">⏸</button>
+  <button class="ctrl-btn" onclick="nextSlide()" title="Next">›</button>
+  <button class="ctrl-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+</div>
+
+<script>
+  // Image filenames in order
+  const images = [
+    'IMG_1075.jpeg', 'IMG_1076.jpeg', 'IMG_1077.jpeg', 'IMG_1078.jpeg', 'IMG_1079.jpeg',
+    'IMG_1080.jpeg', 'IMG_1081.jpeg', 'IMG_1082.jpeg', 'IMG_1083.jpeg', 'IMG_1084.jpeg',
+    'IMG_1085.jpeg', 'IMG_1086.jpeg', 'IMG_1087.jpeg', 'IMG_1088.jpeg', 'IMG_1089.jpeg',
+    'IMG_1090.jpeg', 'IMG_1091.jpeg', 'IMG_1092.jpeg', 'IMG_1094.jpeg', 'IMG_1095.jpeg',
+    'IMG_1097.jpeg', 'IMG_1098.jpeg', 'IMG_1099.jpeg', 'IMG_1101.jpeg', 'IMG_1102.jpeg',
+    'IMG_1104.jpeg', 'IMG_1105.jpeg', 'IMG_1107.jpeg', 'IMG_1108.jpeg', 'IMG_1110.jpeg',
+    'IMG_1112.jpeg', 'IMG_1114.jpeg', 'IMG_1115.jpeg', 'IMG_1117.jpeg', 'IMG_1120.jpeg',
+    'IMG_1122.jpeg', 'IMG_1127.jpeg'
+  ];
+
+  const SLIDE_DURATION = 5000; // 5 seconds per slide
+  const TITLE_DURATION = 6000;
+  const CLOSING_DURATION = 10000;
+
+  const slideshow = document.getElementById('slideshow');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const playBtn = document.getElementById('playBtn');
+  const controls = document.getElementById('controls');
+  const hint = document.getElementById('hint');
+
+  // Build title slide
+  const titleSlide = document.createElement('div');
+  titleSlide.className = 'slide title-slide active';
+  titleSlide.innerHTML = `
+    <div>
+      <h1>NORTHERN VIRGINIA<br>COMMUNITY COLLEGE</h1>
+      <div class="ornament"></div>
+      <h2>Class of 2026 · Graduation Cap Gallery</h2>
+      <p class="subtitle">A celebration of creativity, perseverance, and the stories our graduates carry with them across the stage.</p>
+    </div>
+  `;
+  slideshow.appendChild(titleSlide);
+
+  // Build image slides
+  images.forEach((src) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide';
+    slide.innerHTML = `<img src="${src}" alt="Decorated graduation cap" loading="lazy">`;
+    slideshow.appendChild(slide);
+  });
+
+  // Build closing slide
+  const closingSlide = document.createElement('div');
+  closingSlide.className = 'slide closing-slide';
+  closingSlide.innerHTML = `
+    <div>
+      <h1>Congratulations, Graduates!</h1>
+      <p>Every cap tells a story. Every story matters.</p>
+      <p style="font-style: italic; opacity: 0.7; margin-top: 30px;">— NOVA Class of 2026 —</p>
+      <div class="ornament" style="margin: 40px auto;"></div>
+      <p style="font-size: 0.9rem; opacity: 0.5;">Press R to restart · ESC to exit fullscreen</p>
+    </div>
+  `;
+  slideshow.appendChild(closingSlide);
+
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+  let isPlaying = true;
+  let timer = null;
+  let progressInterval = null;
+  let startTime = Date.now();
+
+  function updateCounter() {
+    if (currentSlide === 0) {
+      counter.textContent = 'Welcome';
+    } else if (currentSlide === totalSlides - 1) {
+      counter.textContent = 'Fin';
+    } else {
+      counter.textContent = `${currentSlide} / ${images.length}`;
+    }
+  }
+
+  function getCurrentDuration() {
+    if (currentSlide === 0) return TITLE_DURATION;
+    if (currentSlide === totalSlides - 1) return CLOSING_DURATION;
+    return SLIDE_DURATION;
+  }
+
+  function showSlide(index) {
+    slides[currentSlide].classList.remove('active');
+    currentSlide = (index + totalSlides) % totalSlides;
+    slides[currentSlide].classList.add('active');
+    // Reset Ken Burns animation
+    const img = slides[currentSlide].querySelector('img');
+    if (img) {
+      img.style.animation = 'none';
+      void img.offsetWidth;
+      img.style.animation = 'kenburns 7s ease-out forwards';
+    }
+    updateCounter();
+    resetProgress();
+  }
+
+  function nextSlide() {
+    showSlide(currentSlide + 1);
+    if (isPlaying) scheduleNext();
+  }
+
+  function prevSlide() {
+    showSlide(currentSlide - 1);
+    if (isPlaying) scheduleNext();
+  }
+
+  function scheduleNext() {
+    clearTimeout(timer);
+    timer = setTimeout(nextSlide, getCurrentDuration());
+  }
+
+  function resetProgress() {
+    clearInterval(progressInterval);
+    startTime = Date.now();
+    progress.style.width = '0%';
+    if (!isPlaying) return;
+    const duration = getCurrentDuration();
+    progressInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min(100, (elapsed / duration) * 100);
+      progress.style.width = pct + '%';
+    }, 50);
+  }
+
+  function togglePlay() {
+    isPlaying = !isPlaying;
+    playBtn.textContent = isPlaying ? '⏸' : '▶';
+    if (isPlaying) {
+      scheduleNext();
+      resetProgress();
+    } else {
+      clearTimeout(timer);
+      clearInterval(progressInterval);
+    }
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  function restart() {
+    showSlide(0);
+    if (isPlaying) scheduleNext();
+  }
+
+  // Keyboard controls
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { nextSlide(); }
+    else if (e.key === 'ArrowLeft') { prevSlide(); }
+    else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); }
+    else if (e.key === 'r' || e.key === 'R') { restart(); }
+  });
+
+  // Show controls on mouse move
+  let hideControlsTimer;
+  function showControls() {
+    controls.classList.add('visible');
+    clearTimeout(hideControlsTimer);
+    hideControlsTimer = setTimeout(() => controls.classList.remove('visible'), 3000);
+  }
+  document.addEventListener('mousemove', showControls);
+  document.addEventListener('touchstart', showControls);
+
+  // Hide initial hint after a few seconds
+  setTimeout(() => hint.classList.add('hidden'), 6000);
+
+  // ===== AUDIO HANDLING =====
+  const bgMusic = document.getElementById('bgMusic');
+  const muteBtn = document.getElementById('muteBtn');
+  const startOverlay = document.getElementById('startOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const audioStatus = document.getElementById('audioStatus');
+  let audioAvailable = false;
+  let isMuted = false;
+
+  // Check if audio file loaded successfully
+  bgMusic.addEventListener('canplaythrough', () => {
+    audioAvailable = true;
+    audioStatus.innerHTML = '🎵 Pomp and Circumstance ready to play';
+  });
+  bgMusic.addEventListener('error', () => {
+    audioAvailable = false;
+    audioStatus.innerHTML = '<span class="missing">⚠ No music file found.</span><br>Slideshow will play silently. To add music, save a file named<br><strong>music.mp3</strong> in this folder and reload the page.<br><br>Free download: <strong>musopen.org</strong> (search "Pomp and Circumstance Elgar")';
+  });
+
+  function toggleMute() {
+    if (!audioAvailable) return;
+    isMuted = !isMuted;
+    bgMusic.muted = isMuted;
+    muteBtn.textContent = isMuted ? '🔇' : '🔊';
+  }
+
+  // ===== START THE SHOW =====
+  // Pause everything until user clicks "Begin Ceremony" (required for browser audio policy)
+  clearTimeout(timer);
+  clearInterval(progressInterval);
+
+  function beginShow() {
+    startOverlay.classList.add('hidden');
+    setTimeout(() => startOverlay.style.display = 'none', 800);
+
+    // Start music if available
+    if (audioAvailable) {
+      bgMusic.volume = 0.6;
+      bgMusic.play().catch(err => {
+        console.log('Audio play failed:', err);
+        audioAvailable = false;
+      });
+    }
+
+    // Start slideshow
+    updateCounter();
+    scheduleNext();
+    resetProgress();
+  }
+
+  startBtn.addEventListener('click', beginShow);
+  document.addEventListener('keydown', (e) => {
+    if (!startOverlay.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      beginShow();
+    }
+  });
+
+  // Fade music out on closing slide
+  let originalScheduleNext = scheduleNext;
+  function checkForFadeOut() {
+    if (currentSlide === totalSlides - 1 && audioAvailable && !isMuted) {
+      // Fade music out over 8 seconds on closing slide
+      let vol = bgMusic.volume;
+      const fadeInterval = setInterval(() => {
+        vol = Math.max(0, vol - 0.05);
+        bgMusic.volume = vol;
+        if (vol <= 0) {
+          clearInterval(fadeInterval);
+          bgMusic.pause();
+        }
+      }, 400);
+    }
+  }
+
+  // Hook into slide transitions to detect closing slide
+  const origShowSlide = showSlide;
+  showSlide = function(index) {
+    origShowSlide(index);
+    checkForFadeOut();
+    // Restart music if we loop back to title from closing
+    if (currentSlide === 0 && audioAvailable && bgMusic.paused) {
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0.6;
+      bgMusic.play().catch(() => {});
+    }
+  };
+</script>
+
+</body>
+</html>
