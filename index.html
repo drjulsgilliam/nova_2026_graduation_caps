@@ -307,30 +307,38 @@
     color: #c98a4a;
   }
 
-  /* Mute button */
+  /* Mute button - sized for mobile touch (min 48x48 per Apple HIG) */
   .mute-btn {
     position: fixed;
     top: 20px;
     right: 20px;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.15);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
     color: #ffffff;
-    width: 44px;
-    height: 44px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     cursor: pointer;
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     z-index: 102;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
-  .mute-btn:hover {
+  .mute-btn:hover, .mute-btn:active {
     background: rgba(201, 161, 74, 0.3);
     border-color: #c9a14a;
+  }
+  @media (max-width: 600px) {
+    .mute-btn { width: 60px; height: 60px; font-size: 1.5rem; }
+    .ctrl-btn { width: 56px; height: 56px; font-size: 1.4rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .ctrl-btn.large { width: 70px; height: 70px; font-size: 1.7rem; }
+    .start-btn { padding: 22px 40px; font-size: 1rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   }
 </style>
 </head>
@@ -345,7 +353,8 @@
 </div>
 
 <!-- Audio: Pomp and Circumstance March No. 1 by Edward Elgar (public domain) -->
-<audio id="bgMusic" loop preload="auto">
+<!-- playsinline + webkit-playsinline required for iOS Safari mobile playback -->
+<audio id="bgMusic" loop preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow">
   <source src="music.mp3" type="audio/mpeg">
   <source src="pomp_and_circumstance.mp3" type="audio/mpeg">
   <source src="Pomp_and_Circumstance.mp3" type="audio/mpeg">
@@ -546,63 +555,106 @@
   // Hide initial hint after a few seconds
   setTimeout(() => hint.classList.add('hidden'), 6000);
 
-  // ===== AUDIO HANDLING =====
+  // ===== AUDIO HANDLING (mobile-friendly) =====
   const bgMusic = document.getElementById('bgMusic');
   const muteBtn = document.getElementById('muteBtn');
   const startOverlay = document.getElementById('startOverlay');
   const startBtn = document.getElementById('startBtn');
   const audioStatus = document.getElementById('audioStatus');
-  let audioAvailable = false;
+  let audioAvailable = true; // Assume available; let play() failure tell us otherwise
   let isMuted = false;
+  let audioStarted = false;
 
-  // Check if audio file loaded successfully
-  bgMusic.addEventListener('canplaythrough', () => {
-    audioAvailable = true;
-    audioStatus.innerHTML = '🎵 Pomp and Circumstance ready to play';
-  });
+  // Detect iOS specifically so we can warn about the silent switch
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isMobile = /Mobi|Android|iPad|iPhone|iPod/.test(navigator.userAgent);
+
+  // Set initial status message
+  if (isIOS) {
+    audioStatus.innerHTML = '🎵 Music ready · <strong>iPhone users:</strong> turn off the silent switch on the side of your phone for sound';
+  } else if (isMobile) {
+    audioStatus.innerHTML = '🎵 Music ready · turn your volume up';
+  } else {
+    audioStatus.innerHTML = '🎵 Music ready · turn your volume up';
+  }
+
+  // Error fallback: if MP3 doesn't load
   bgMusic.addEventListener('error', () => {
     audioAvailable = false;
-    audioStatus.innerHTML = '<span class="missing">⚠ No music file found.</span><br>Slideshow will play silently. To add music, save a file named<br><strong>music.mp3</strong> in this folder and reload the page.<br><br>Free download: <strong>musopen.org</strong> (search "Pomp and Circumstance Elgar")';
+    audioStatus.innerHTML = '<span class="missing">⚠ No music file found.</span><br>Slideshow will play silently. To add music, save a file named<br><strong>music.mp3</strong> in this folder and reload.<br><br>Free download: <strong>musopen.org</strong> (search "Pomp and Circumstance Elgar")';
   });
 
   function toggleMute() {
-    if (!audioAvailable) return;
+    // If music was blocked from playing (e.g., autoplay denied), tapping the button retries playback
+    if (bgMusic.paused && audioStarted) {
+      bgMusic.muted = false;
+      bgMusic.volume = 0.6;
+      bgMusic.play().then(() => {
+        isMuted = false;
+        muteBtn.textContent = '🔊';
+      }).catch(err => console.log('Retry failed:', err));
+      return;
+    }
+    // Otherwise just toggle mute
     isMuted = !isMuted;
     bgMusic.muted = isMuted;
     muteBtn.textContent = isMuted ? '🔇' : '🔊';
   }
 
   // ===== START THE SHOW =====
-  // Pause everything until user clicks "Begin Ceremony" (required for browser audio policy)
   clearTimeout(timer);
   clearInterval(progressInterval);
 
-  function beginShow() {
-    startOverlay.classList.add('hidden');
-    setTimeout(() => startOverlay.style.display = 'none', 800);
+  // CRITICAL for mobile: audio.play() MUST be called synchronously
+  // inside the touch/click handler — not after any setTimeout or async work.
+  function beginShow(e) {
+    if (e) { e.preventDefault(); }
 
-    // Start music if available
-    if (audioAvailable) {
-      bgMusic.volume = 0.6;
-      bgMusic.play().catch(err => {
-        console.log('Audio play failed:', err);
-        audioAvailable = false;
-      });
+    // 1. Trigger audio FIRST and SYNCHRONOUSLY inside the user gesture
+    if (!audioStarted) {
+      audioStarted = true;
+      try {
+        bgMusic.muted = false;
+        bgMusic.volume = 0.6;
+        // .load() then .play() chain helps iOS Safari latch the user gesture
+        bgMusic.load();
+        const playPromise = bgMusic.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(err => {
+            console.log('Audio play failed:', err);
+            // Don't disable audio — user can retry with mute button
+            audioStatus.innerHTML = '<span class="missing">⚠ Audio blocked by browser.</span><br>Tap the speaker icon (top-right) to try again.';
+          });
+        }
+      } catch (err) {
+        console.log('Audio error:', err);
+      }
     }
 
-    // Start slideshow
+    // 2. Hide overlay
+    startOverlay.classList.add('hidden');
+    setTimeout(() => { startOverlay.style.display = 'none'; }, 800);
+
+    // 3. Start slideshow
     updateCounter();
     scheduleNext();
     resetProgress();
   }
 
+  // Wire up start triggers — listen for the most direct events possible
   startBtn.addEventListener('click', beginShow);
+  startBtn.addEventListener('touchend', beginShow);
+  startOverlay.addEventListener('click', beginShow);
+  startOverlay.addEventListener('touchend', beginShow);
   document.addEventListener('keydown', (e) => {
     if (!startOverlay.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       beginShow();
     }
   });
+
+  // (Mute button retry-on-tap behavior is now handled inside toggleMute itself)
 
   // Fade music out on closing slide
   let originalScheduleNext = scheduleNext;
